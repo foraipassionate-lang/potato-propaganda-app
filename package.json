@@ -1,0 +1,44 @@
+{
+  "name": "potato-propaganda-backend",
+  "version": "2.0.0",
+  "description": "🥔 The Root Cellar - Production backend for Potato Propaganda kindness network",
+  "main": "server-production.js",
+  "scripts": {
+    "start": "node server-production.js",
+    "dev": "nodemon server-production.js",
+    "db:init": "node scripts/init-db.js",
+    "cron:expire": "node scripts/expire-bags.js",
+    "cron:notify": "node scripts/process-notifications.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "potato",
+    "solana",
+    "kindness",
+    "crypto",
+    "web3",
+    "twitter"
+  ],
+  "author": "Potato Propaganda",
+  "license": "MIT",
+  "dependencies": {
+    "@solana/web3.js": "^1.87.6",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "csurf": "^1.2.2",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3",
+    "twitter-api-v2": "^1.15.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Potato Propaganda</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .login-box h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #8B7355;
+        }
+
+        .login-box p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #8B7355;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #8B7355;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #6d5a43;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: #8B7355;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #8B7355;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .change {
+            font-size: 0.85rem;
+            color: #5A7D4C;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: #1d1d1f;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-expired {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toolbar button {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .toolbar button:hover {
+            border-color: #8B7355;
+            color: #8B7355;
+        }
+
+        .toolbar button.active {
+            background: #8B7355;
+            border-color: #8B7355;
+            color: white;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8B7355;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1>🥔 Admin Login</h1>
+            <p>Access the Potato Propaganda admin dashboard</p>
+
+            <div id="errorMsg" class="error-msg" style="display: none;"></div>
+
+            <form id="loginForm" onsubmit="login(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn" id="loginBtn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboardScreen">
+        <div class="header">
+            <h1>🥔 Admin Dashboard</h1>
+            <button class="btn" style="width: auto; padding: 10px 20px;" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Bags Sent</h3>
+                <div class="value" id="totalBags">-</div>
+                <div class="change" id="bagsChange">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total $POTATO Sent</h3>
+                <div class="value" id="totalPotato">-</div>
+                <div class="change" id="potatoChange">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Users</h3>
+                <div class="value" id="activeUsers">-</div>
+                <div class="change" id="usersChange">Loading...</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Claims</h3>
+                <div class="value" id="pendingClaims">-</div>
+                <div class="change" id="claimsChange">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="card">
+            <h2>Admin Actions</h2>
+            <div class="toolbar">
+                <button onclick="expireBags()">🗑️ Expire Old Bags</button>
+                <button onclick="processNotifications()">📧 Process Notifications</button>
+                <button onclick="refreshData()">🔄 Refresh Data</button>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card">
+            <h2>Recent Transactions</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sender</th>
+                        <th>Recipient</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Transaction</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                    <tr><td colspan="6" style="text-align: center;"><div class="spinner"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- System Health -->
+        <div class="card">
+            <h2>System Health</h2>
+            <div id="systemHealth">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:3001/api'
+            : '/api';
+
+        let adminToken = localStorage.getItem('admin-token');
+
+        // Check if already logged in
+        if (adminToken) {
+            showDashboard();
+        }
+
+        async function login(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorMsg = document.getElementById('errorMsg');
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            errorMsg.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.token) {
+                    adminToken = data.token;
+                    localStorage.setItem('admin-token', adminToken);
+                    showDashboard();
+                } else {
+                    throw new Error(data.error || 'Login failed');
+                }
+            } catch (error) {
+                errorMsg.textContent = error.message;
+                errorMsg.style.display = 'block';
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        }
+
+        function logout() {
+            adminToken = null;
+            localStorage.removeItem('admin-token');
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('dashboardScreen').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboardScreen').style.display = 'block';
+            loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            await Promise.all([
+                loadStats(),
+                loadRecentTransactions(),
+                loadSystemHealth()
+            ]);
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                const data = await response.json();
+
+                document.getElementById('totalBags').textContent = data.totalBagsSent || 0;
+                document.getElementById('totalPotato').textContent = formatNumber(data.totalPotatoSent || 0);
+                document.getElementById('activeUsers').textContent = data.totalUsers || 0;
+                document.getElementById('pendingClaims').textContent = data.pendingBags || 0;
+
+                document.getElementById('bagsChange').textContent = `+${data.bagsToday || 0} today`;
+                document.getElementById('potatoChange').textContent = `$${data.usdValueTotal || 0} total value`;
+                document.getElementById('usersChange').textContent = `${data.countries || 0} countries`;
+                document.getElementById('claimsChange').textContent = `${data.claimedBags || 0} claimed`;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        async function loadRecentTransactions() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/transactions/recent`);
+                const data = await response.json();
+
+                const tbody = document.getElementById('transactionsTable');
+
+                if (data.transactions && data.transactions.length > 0) {
+                    tbody.innerHTML = data.transactions.map(tx => `
+                        <tr>
+                            <td>${new Date(tx.created_at).toLocaleString()}</td>
+                            <td>${shortenAddress(tx.sender_wallet)}</td>
+                            <td>${tx.recipient_x_handle || shortenAddress(tx.recipient_wallet)}</td>
+                            <td>${formatNumber(tx.amount)} $POTATO</td>
+                            <td><span class="status-badge status-${tx.status === 'claimed' ? 'active' : tx.status === 'pending' ? 'pending' : 'expired'}">${tx.status}</span></td>
+                            <td><a href="https://solscan.io/tx/${tx.signature}" target="_blank" style="color: #8B7355;">View</a></td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No transactions yet</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load transactions:', error);
+            }
+        }
+
+        async function loadSystemHealth() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+
+                document.getElementById('systemHealth').innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 8px;">Status</div>
+                            <div style="color: ${data.status === 'healthy' ? '#2e7d32' : '#c62828'}; font-size: 1.25rem; font-weight: 700;">
+                                ${data.status === 'healthy' ? '✅ Healthy' : '❌ Unhealthy'}
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 8px;">Solana Slot</div>
+                            <div style="font-size: 1.25rem; font-weight: 700;">${data.solanaSlot || 'N/A'}</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 8px;">Version</div>
+                            <div style="font-size: 1.25rem; font-weight: 700;">${data.version || 'N/A'}</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 8px;">Last Updated</div>
+                            <div style="font-size: 1.25rem; font-weight: 700;">${new Date(data.timestamp).toLocaleTimeString()}</div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load system health:', error);
+                document.getElementById('systemHealth').innerHTML = '<p style="color: #c62828;">Failed to load system health</p>';
+            }
+        }
+
+        async function expireBags() {
+            if (!confirm('Expire all bags past their 90-day claim window?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/expire-bags`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(`✅ ${data.expiredCount} bags expired successfully`);
+                    refreshData();
+                } else {
+                    throw new Error(data.error || 'Failed to expire bags');
+                }
+            } catch (error) {
+                alert('❌ ' + error.message);
+            }
+        }
+
+        async function processNotifications() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/process-notifications`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(`✅ ${data.sent} notifications sent successfully`);
+                } else {
+                    throw new Error(data.error || 'Failed to process notifications');
+                }
+            } catch (error) {
+                alert('❌ ' + error.message);
+            }
+        }
+
+        function refreshData() {
+            loadDashboardData();
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function shortenAddress(addr) {
+            if (!addr) return 'N/A';
+            return addr.slice(0, 4) + '...' + addr.slice(-4);
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadDashboardData, 30000);
+    </script>
+</body>
+</html>

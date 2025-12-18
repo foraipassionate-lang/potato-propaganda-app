@@ -1,0 +1,69 @@
+# =====================================================
+# POTATO PROPAGANDA - Docker Compose
+# For local development with PostgreSQL
+# =====================================================
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: potato_db
+    environment:
+      POSTGRES_USER: potato
+      POSTGRES_PASSWORD: spudnik_secret_123
+      POSTGRES_DB: potato_propaganda
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U potato -d potato_propaganda"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: potato_api
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://potato:spudnik_secret_123@postgres:5432/potato_propaganda
+      HELIUS_RPC_URL: ${HELIUS_RPC_URL}
+      TWITTER_API_KEY: ${TWITTER_API_KEY}
+      TWITTER_API_SECRET: ${TWITTER_API_SECRET}
+      TWITTER_ACCESS_TOKEN: ${TWITTER_ACCESS_TOKEN}
+      TWITTER_ACCESS_SECRET: ${TWITTER_ACCESS_SECRET}
+      ADMIN_KEY: local_dev_admin_key
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run dev
+
+  # Adminer (Database UI)
+  adminer:
+    image: adminer:latest
+    container_name: potato_adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: potato_network
